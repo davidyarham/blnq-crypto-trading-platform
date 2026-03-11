@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Crypto trading platform</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/lucide@latest"></script>
+<script type="text/javascript" src="https://s3.tradingview.com/tv.js"></script>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+<!-- Deposit Modal -->
+<div class="modal" id="depositModal">
+	<div class="modal__content">
+		<div class="modal__header">
+			<h3>Deposit Funds</h3>
+			<button class="modal__close" data-close="depositModal"><i data-lucide="x"></i></button>
+		</div>
+		<div class="modal__body">
+			<div class="modal__field">
+				<label>Select Currency</label>
+				<select class="modal__select">
+					<option>USDT (Tether)</option>
+					<option>BTC (Bitcoin)</option>
+					<option>ETH (Ethereum)</option>
+					<option>USDC (USD Coin)</option>
+				</select>
+			</div>
+			<div class="modal__field">
+				<label>Network</label>
+				<select class="modal__select">
+					<option>ERC-20 (Ethereum)</option>
+					<option>TRC-20 (Tron)</option>
+					<option>BEP-20 (BSC)</option>
+				</select>
+			</div>
+			<div class="modal__field">
+				<label>Deposit Address</label>
+				<div class="modal__address">
+					<input type="text" value="0x1a2b3c4d5e6f7g8h9i0j..." readonly>
+					<button class="modal__copy" id="copyAddress"><i data-lucide="copy"></i></button>
+				</div>
+			</div>
+			<div class="modal__qr">
+				<div class="modal__qr-placeholder">QR Code</div>
+			</div>
+			<p class="modal__warning"><i data-lucide="alert-triangle"></i> Only send USDT to this address. Sending other
+				assets may result in permanent loss.</p>
+		</div>
+	</div>
+</div>
+
+<!-- Buy/Sell Confirmation Modal -->
+<div class="modal" id="orderModal">
+	<div class="modal__content">
+		<div class="modal__header">
+			<h3 id="orderModalTitle">Confirm Order</h3>
+			<button class="modal__close" data-close="orderModal"><i data-lucide="x"></i></button>
+		</div>
+		<div class="modal__body">
+			<div class="order-summary">
+				<div class="order-summary__row">
+					<span>Type</span>
+					<span id="orderType" class="order-summary__value order-summary__value--buy">Buy</span>
+				</div>
+				<div class="order-summary__row">
+					<span>Asset</span>
+					<span class="order-summary__value">BTC/USDT</span>
+				</div>
+				<div class="order-summary__row">
+					<span>Price</span>
+					<span id="orderPrice" class="order-summary__value">$67,432.50</span>
+				</div>
+				<div class="order-summary__row">
+					<span>Amount</span>
+					<span id="orderAmount" class="order-summary__value">0.05 BTC</span>
+				</div>
+				<div class="order-summary__row order-summary__row--total">
+					<span>Total</span>
+					<span id="orderTotal" class="order-summary__value">$3,371.63</span>
+				</div>
+				<div class="order-summary__row">
+					<span>Fee (0.1%)</span>
+					<span class="order-summary__value">$3.37</span>
+				</div>
+			</div>
+			<div class="modal__actions">
+				<button class="modal__btn modal__btn--cancel" data-close="orderModal">Cancel</button>
+				<button class="modal__btn modal__btn--confirm" id="confirmOrder">Confirm Order</button>
+			</div>
+		</div>
+	</div>
+</div>
+
+<!-- Success Modal -->
+<div class="modal" id="successModal">
+	<div class="modal__content modal__content--small">
+		<div class="modal__body modal__body--center">
+			<div class="success-icon">
+				<i data-lucide="check-circle"></i>
+			</div>
+			<h3>Order Placed Successfully!</h3>
+			<p>Your order has been submitted and is being processed.</p>
+			<p class="success-order-id">Order ID: #CX-284719</p>
+			<button class="modal__btn modal__btn--confirm" data-close="successModal">Done</button>
+		</div>
+	</div>
+</div>
+
+<!-- Notification Toast -->
+<div class="toast" id="toast">
+	<i data-lucide="check-circle"></i>
+	<span id="toastMessage">Address copied to clipboard!</span>
+</div>
+<div class="dashboard">
+	<aside class="sidebar" id="sidebar">
+		<div class="sidebar__logo">
+			<i data-lucide="hexagon"></i>
+			<span>CryptoX</span>
+		</div>
+		<nav class="sidebar__nav">
+			<a href="#" class="sidebar__link sidebar__link--active">
+				<i data-lucide="layout-dashboard"></i>
+				<span>Dashboard</span>
+			</a>
+			<a href="#" class="sidebar__link">
+				<i data-lucide="wallet"></i>
+				<span>Wallet</span>
+			</a>
+			<a href="#" class="sidebar__link">
+				<i data-lucide="repeat"></i>
+				<span>Trade</span>
+			</a>
+			<a href="#" class="sidebar__link">
+				<i data-lucide="bar-chart-3"></i>
+				<span>Markets</span>
+			</a>
+			<a href="#" class="sidebar__link">
+				<i data-lucide="clock"></i>
+				<span>History</span>
+			</a>
+			<a href="#" class="sidebar__link">
+				<i data-lucide="settings"></i>
+				<span>Settings</span>
+			</a>
+		</nav>
+		<div class="sidebar__user">
+			<img src="https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=80&h=80&fit=crop&q=80" alt="User">
+			<div>
+				<span class="sidebar__username">Alex Chen</span>
+				<span class="sidebar__status">Pro Trader</span>
+			</div>
+		</div>
+	</aside>
+
+	<main class="main">
+		<header class="header">
+			<button class="mobile-toggle" id="menuToggle" aria-label="Open navigation menu" title="Menu">
+				<i data-lucide="menu"></i>
+			</button>
+			<div class="header__search">
+				<i data-lucide="search"></i>
+				<input type="text" placeholder="Search markets...">
+			</div>
+			<div class="header__actions">
+				<button class="header__btn" aria-label="Open notifications" title="Notifications">
+					<i data-lucide="bell"></i>
+					<span class="sr-only">Open notifications</span>
+				</button>
+				<button class="header__btn header__btn--primary">
+					<i data-lucide="plus"></i>
+					<span>Deposit</span>
+				</button>
+				<button class="mobile-toggle" id="tickerToggle" aria-label="Open live markets panel" title="Live markets">
+					<i data-lucide="bar-chart-2"></i>
+				</button>
+			</div>
+		</header>
+
+		<div class="stats">
+			<div class="stat-card">
+				<span class="stat-card__label">Portfolio Value</span>
+				<span class="stat-card__value">$124,582.34</span>
+				<span class="stat-card__change stat-card__change--up">+12.4%</span>
+			</div>
+			<div class="stat-card">
+				<span class="stat-card__label">24h P&L</span>
+				<span class="stat-card__value">+$3,241.50</span>
+				<span class="stat-card__change stat-card__change--up">+2.67%</span>
+			</div>
+			<div class="stat-card">
+				<span class="stat-card__label">Open Positions</span>
+				<span class="stat-card__value">7</span>
+				<span class="stat-card__change">3 Long, 4 Short</span>
+			</div>
+		</div>
+
+		<div class="trading-view">
+			<div class="trading-view__header">
+				<div class="trading-view__pair">
+					<span class="trading-view__symbol">BTC/USDT</span>
+					<span class="trading-view__price" id="btcPrice">$67,432.50</span>
+					<span class="trading-view__change trading-view__change--up">+2.34%</span>
+				</div>
+				<div class="trading-view__timeframes">
+					<button class="timeframe">1m</button>
+					<button class="timeframe">5m</button>
+					<button class="timeframe">15m</button>
+					<button class="timeframe timeframe--active">1H</button>
+					<button class="timeframe">4H</button>
+					<button class="timeframe">1D</button>
+				</div>
+				<div class="trading-view__tools">
+					<button aria-label="Crosshair tool" title="Crosshair tool"><i data-lucide="crosshair"></i><span class="sr-only">Crosshair tool</span></button>
+					<button aria-label="Trend line tool" title="Trend line tool"><i data-lucide="trending-up"></i><span class="sr-only">Trend line tool</span></button>
+					<button aria-label="Measure tool" title="Measure tool"><i data-lucide="ruler"></i><span class="sr-only">Measure tool</span></button>
+					<button aria-label="Fullscreen chart" title="Fullscreen chart"><i data-lucide="maximize-2"></i><span class="sr-only">Fullscreen chart</span></button>
+				</div>
+			</div>
+			<div class="chart" id="chart">
+				<!-- TradingView Widget BEGIN -->
+				<div class="tradingview-widget-container" style="height:100%;width:100%">
+					<div id="tradingview_chart" style="height:100%;width:100%"></div>
+				</div>
+				<!-- TradingView Widget END -->
+			</div>
+			<div class="trading-view__footer">
+				<div class="ohlc">
+					<span>O <strong>67,120.00</strong></span>
+					<span>H <strong>67,890.50</strong></span>
+					<span>L <strong>66,450.00</strong></span>
+					<span>C <strong>67,432.50</strong></span>
+				</div>
+				<div class="volume">Vol: 24,521 BTC</div>
+			</div>
+		</div>
+
+		<div class="order-panel">
+			<div class="order-panel__tabs">
+				<button class="order-tab order-tab--active order-tab--buy">Buy</button>
+				<button class="order-tab order-tab--sell">Sell</button>
+			</div>
+			<div class="order-panel__form">
+				<div class="order-input">
+					<label for="orderPriceInput">Price (USDT)</label>
+					<input id="orderPriceInput" type="text" value="67,432.50">
+				</div>
+				<div class="order-input">
+					<label for="orderAmountInput">Amount (BTC)</label>
+					<input id="orderAmountInput" type="text" placeholder="0.00">
+				</div>
+				<div class="order-slider">
+					<span>25%</span>
+					<span>50%</span>
+					<span>75%</span>
+					<span>100%</span>
+				</div>
+				<div class="order-input">
+					<label for="orderTotalInput">Total (USDT)</label>
+					<input id="orderTotalInput" type="text" placeholder="0.00">
+				</div>
+				<button class="order-btn order-btn--buy">Buy BTC</button>
+			</div>
+		</div>
+	</main>
+
+	<aside class="ticker" id="ticker">
+		<h3 class="ticker__title">Live Markets</h3>
+		<div class="ticker__list" id="tickerList">
+			<!-- Populated by JS -->
+		</div>
+	</aside>
+</div>
+<script src="script.js"></script>
+</body>
+</html>
